@@ -1,0 +1,60 @@
+# Sanitizer settings. Anything not set here uses the default in sanitizer/config.py.
+
+# Output name: original name + this suffix.
+#   UC-24__Uebernahme.json  ->  UC-24__Uebernahme__sanitized.json
+#   Knowledge-Letter.pdf    ->  Knowledge-Letter__pdf__sanitized.md
+output_suffix: "__sanitized"
+
+# Persons in charge (project owners, work-package owners) whose names STAY in the output,
+# so developers know whom to ask. Everyone else becomes <PERSON_n>.
+# This is an exception to the data-protection feedback ("names in metadata must always
+# be removed"): write it into the legitimate-interest weighing and get the DPO's OK.
+# Use only the role a name is needed for; aliases are usernames / other spellings.
+keep_persons:
+  # - name: "Vorname Nachname"
+  #   role: "Project owner, product X"
+  #   aliases: ["vnachname", "Nachname, Vorname"]
+
+# Optional list of employee names (and usernames) from a Jira / GitLab user export.
+# CSV, no mapping to placeholders: column 1 = full name, further columns = usernames.
+# Makes name detection in free text and code much better than NER alone.
+known_persons_file: null          # e.g. known_persons.csv (keep it outside the clean zone)
+match_surnames_from_known_list: false
+
+# Product, tool and project words that NER must never treat as a person.
+# Add your company, product and project names here.
+allowlist_terms: [Axivion, Conan, Jira, Jama, Confluence, GitLab, Git, Figma, Azure,
+                  Presidio, MarkItDown, Enterprise Architect, Doxygen, CMake, Jenkins,
+                  SVN, RACI, SWOT, IFRS, FDA, MTTF, Qt, Linux, Windows]
+
+timestamp_precision: day          # day | month | keep
+
+# Ticket IDs and source URLs stay (needed for "link to the source" in the RAG answer).
+# Allowed only if retrieval enforces source-system permissions (feedback, section 3).
+keep_ticket_ids_and_urls: true
+
+ip_policy: redact_public          # redact_all | redact_public | keep (private ranges stay)
+
+# Customer / supplier names and customer-linkable serial numbers (feedback, section 1).
+custom_terms:
+  # CUSTOMER: ["Example Kunde GmbH"]
+  # SUPPLIER: ["Example Lieferant AG"]
+serial_number_patterns:
+  # - "\\bSN[:# ]?\\d{8}\\b"
+
+# Absence, health (Art. 9 GDPR) and evaluative remarks: flag the file in the report,
+# or drop the whole sentence.
+review_keywords_action: flag      # flag | redact_sentence
+
+# Do not export / do not process (feedback: personal spaces, HR areas, customer projects).
+exclude_path_globs:
+  - "~*"                          # personal Confluence spaces
+  - "*/~*"
+  # - "confluence/HR*/*"
+
+ner:
+  enabled: true
+  languages: [de, en]
+  models: {de: de_core_news_lg, en: en_core_web_lg}
+  score_threshold: 0.6
+  on_code: comments               # code: NER on comments only (identifiers give false names)

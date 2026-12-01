@@ -1,0 +1,7 @@
+presidio-analyzer>=2.2.355
+spacy>=3.7,<4
+markitdown[pdf,docx,pptx,xlsx,xls,outlook]>=0.1.2
+PyYAML>=6.0
+# spaCy models (installed separately, see README):
+#   python -m spacy download de_core_news_lg
+#   python -m spacy download en_core_web_lg

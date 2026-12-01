@@ -1,0 +1,22 @@
+# Never commit data, reports or name lists: they contain personal data.
+reports/
+_demo/
+raw/
+clean*/
+*.csv
+!tests/**/*.csv
+known_persons*
+*.pdf
+*.png
+*.jpg
+*.docx
+*.xlsx
+*.pptx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.DS_Store

@@ -1,0 +1,7 @@
+# Runs the unit tests (made-up data only, rules only, no spaCy models needed).
+# Real data never goes through CI.
+test:
+  image: python:3.11-slim
+  script:
+    - pip install --no-cache-dir "PyYAML>=6.0"
+    - python -m unittest discover -s tests -v
