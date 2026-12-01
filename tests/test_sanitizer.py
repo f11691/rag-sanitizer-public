@@ -133,6 +133,24 @@ class SanitizerTests(unittest.TestCase):
             self.assertEqual(summary["status"], {"sanitized": 2, "excluded": 1})
             self.assertEqual(summary["excluded_by_reason"], {"image": 1})
 
+    def test_write_error_does_not_stop_the_run(self):
+        from unittest import mock
+        import sanitizer.pipeline as pl
+        real = pl._write_exclusive
+
+        def failing(target, text):
+            if "bad" in target.name:
+                raise OSError("path too long")
+            return real(target, text)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(pl, "_write_exclusive", failing):
+            raw = Path(d, "raw")
+            raw.mkdir()
+            (raw / "bad.md").write_text("Author: Max Mustermann", encoding="utf-8")
+            (raw / "good.md").write_text("Author: Max Mustermann", encoding="utf-8")
+            summary = run(raw, Path(d, "clean"), Path(d, "rep"), CFG, use_ner=False, offline=False)
+            self.assertEqual(summary["status"], {"error": 1, "sanitized": 1})
+            self.assertEqual(summary["errors_by_type"], {"write_failed": 1})
+
 
 if __name__ == "__main__":
     unittest.main()

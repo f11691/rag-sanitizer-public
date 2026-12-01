@@ -100,7 +100,11 @@ def _process_one(job):
         rec.update(status="error", reason=f"{type(exc).__name__}: {exc}"[:300])
         return rec
     out_rel = output_relpath(Path(rel), kind, out_ext, san, cfg["output_suffix"])
-    written = _write_exclusive(Path(out_root) / out_rel, text)
+    try:
+        written = _write_exclusive(Path(out_root) / out_rel, text)
+    except OSError as exc:                     # e.g. path too long on Windows, disk full
+        rec.update(status="error", reason=f"write_failed: {type(exc).__name__}: {exc}"[:300])
+        return rec
     rec.update(status="sanitized", output=written.relative_to(out_root).as_posix(),
                extractor=extractor, replaced=json.dumps(dict(sorted(ctx.replaced.items()))),
                review_flags=";".join(sorted(ctx.flags)),
